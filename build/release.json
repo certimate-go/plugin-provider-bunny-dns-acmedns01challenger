@@ -1,0 +1,66 @@
+{
+  "provider_type": "bunny-dns",
+  "repository": "certimate-go/plugin-provider-bunny-dns-acmedns01challenger",
+  "version": "0.1.2",
+  "tag": "v0.1.2",
+  "source_commit": "cc139e3f654ced2eec7e221dca12d87be90c4007",
+  "build_run_id": "48009551589",
+  "artifacts": [
+    {
+      "os": "darwin",
+      "arch": "amd64",
+      "path": "build/darwin_amd64.zip",
+      "size": 6305912,
+      "sha256": "8744e692782933c614567eff0696e267e07b3f782deb938d5751faa7725118e3"
+    },
+    {
+      "os": "darwin",
+      "arch": "arm64",
+      "path": "build/darwin_arm64.zip",
+      "size": 5916599,
+      "sha256": "4d8a00f292c2daa471150600c15b3f67904a79ba1f71f40d1c16fc0a1f9bdcb5"
+    },
+    {
+      "os": "linux",
+      "arch": "amd64",
+      "path": "build/linux_amd64.zip",
+      "size": 6272822,
+      "sha256": "430e42c6b9de23c5a7ecc70cae376eed97adfbd2909d464ad55112cda2d6fb1c"
+    },
+    {
+      "os": "linux",
+      "arch": "arm",
+      "path": "build/linux_arm.zip",
+      "size": 5933075,
+      "sha256": "af50b9606532700d6c442f8e236be908ea8718d867c0dd108be6d73902cda064"
+    },
+    {
+      "os": "linux",
+      "arch": "arm64",
+      "path": "build/linux_arm64.zip",
+      "size": 5678332,
+      "sha256": "57380f25e5a9d8102a5badb229fdddaf1e78e49bf94e51a8734f3c9f89df90a3"
+    },
+    {
+      "os": "windows",
+      "arch": "386",
+      "path": "build/windows_386.zip",
+      "size": 6034910,
+      "sha256": "3fc28b8748194d3e6c72323a41ed06785beaefbeac009c59cc71074e686535c5"
+    },
+    {
+      "os": "windows",
+      "arch": "amd64",
+      "path": "build/windows_amd64.zip",
+      "size": 6414181,
+      "sha256": "b1aed9d51dae827f21b0fc774eeba3704a9329cb392614cefe00a6d338fe0df3"
+    },
+    {
+      "os": "windows",
+      "arch": "arm64",
+      "path": "build/windows_arm64.zip",
+      "size": 5753637,
+      "sha256": "7dc997dde27bf19bd5bd9a0ebf60fb95d78463d9c9c3b9ed64b3b29402f7c427"
+    }
+  ]
+}

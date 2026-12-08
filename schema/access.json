@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "form/v1",
+  "provider": "bunny",
+  "category": "access",
+  "schema": {
+    "columns": [
+      {
+        "name": "apiKey",
+        "valueType": "secret",
+        "labelKey": "plugin.bunny-dns.access.apiKey.label",
+        "placeholderKey": "plugin.bunny-dns.access.apiKey.placeholder",
+        "tooltipKey": "plugin.bunny-dns.access.apiKey.tooltip",
+        "tooltipHtml": true,
+        "default": "",
+        "secret": true,
+        "autoComplete": "new-password",
+        "required": true
+      }
+    ]
+  }
+}

@@ -1,4 +1,8 @@
 {
   "plugin.bunny-dns.name": "Bunny",
-  "plugin.bunny-dns.description": "通过 Bunny 完成 ACME DNS-01 验证。"
+  "plugin.bunny-dns.description": "通过 Bunny 完成 ACME DNS-01 验证。",
+  "plugin.bunny-dns.access.name": "Bunny",
+  "plugin.bunny-dns.access.apiKey.label": "Bunny API Key",
+  "plugin.bunny-dns.access.apiKey.placeholder": "请输入 Bunny API Key",
+  "plugin.bunny-dns.access.apiKey.tooltip": "这是什么？请参阅 <a href=\"https://docs.bunny.net/reference/bunnynet-api-overview\" target=\"_blank\">https://docs.bunny.net/reference/bunnynet-api-overview</a>"
 }

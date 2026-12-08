@@ -1,4 +1,8 @@
 {
   "plugin.bunny-dns.name": "Bunny",
-  "plugin.bunny-dns.description": "ACME DNS-01 via Bunny."
+  "plugin.bunny-dns.description": "ACME DNS-01 via Bunny.",
+  "plugin.bunny-dns.access.name": "Bunny",
+  "plugin.bunny-dns.access.apiKey.label": "Bunny API key",
+  "plugin.bunny-dns.access.apiKey.placeholder": "Please enter Bunny API key",
+  "plugin.bunny-dns.access.apiKey.tooltip": "For more information, see <a href=\"https://docs.bunny.net/reference/bunnynet-api-overview\" target=\"_blank\">https://docs.bunny.net/reference/bunnynet-api-overview</a>"
 }

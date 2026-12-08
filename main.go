@@ -31,7 +31,7 @@ func (*server) GetMetadata(context.Context) (*plugin.Metadata, error) {
 		ProtocolVersion:      plugin.ProtocolVersion,
 		Capability:           plugin.CapabilityDns,
 		DisplayNameKey:       "plugin." + providerType + ".name",
-		AccessDisplayNameKey: "plugin." + providerType + ".name",
+		AccessDisplayNameKey: "plugin." + providerType + ".access.name",
 	}, nil
 }
 

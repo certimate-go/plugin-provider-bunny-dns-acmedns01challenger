@@ -2,21 +2,18 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"log/slog"
-	"os"
-	"strconv"
 	"sync"
 	"time"
 
-	xmaps "github.com/certimate-go/certimate/pkg/utils/maps"
+	"github.com/miekg/dns"
 
 	"github.com/certimate-go/certimate/pkg/plugin"
-	"github.com/go-acme/lego/v5/challenge/dns01"
-
-	"github.com/certimate-go/certimate/pkg/core"
-	chlgimpl "github.com/certimate-go/plugin-provider-bunny-dns-acmedns01challenger/internal/bunny"
+	"github.com/certimate-go/plugin-provider-bunny-dns-acmedns01challenger/internal/bunny"
 )
 
 type accessConfig struct {
@@ -24,18 +21,18 @@ type accessConfig struct {
 }
 
 type server struct {
-	mu         sync.Mutex
-	challenger core.ACMEChallenger
+	mu      sync.Mutex
+	records map[string]*bunny.Record
 }
 
 type dnsSettings struct {
-	Nameservers        []string `json:"nameservers"`
-	DisableFollowCNAME bool     `json:"disableFollowCNAME"`
-	TTL                int      `json:"ttl"`
+	RecordName  string `json:"recordName"`
+	RecordValue string `json:"recordValue"`
+	TTL         int    `json:"ttl"`
 }
 
 func (*server) RuntimeConfig(context.Context) (json.RawMessage, error) {
-	timeout, interval := chlgimpl.PropagationTiming()
+	timeout, interval := bunny.PropagationTiming()
 	return json.Marshal(map[string]int64{
 		"propagation_timeout_seconds":          int64(max(timeout, 0) / time.Second),
 		"propagation_polling_interval_seconds": int64(max(interval, 0) / time.Second),
@@ -43,55 +40,51 @@ func (*server) RuntimeConfig(context.Context) (json.RawMessage, error) {
 }
 
 func (s *server) Process(ctx context.Context, req *plugin.Request, _ *slog.Logger) (*plugin.Result, error) {
+	if req.ExecutionID == "" || req.Dns == nil {
+		return nil, fmt.Errorf("missing DNS challenge or execution ID")
+	}
+	var access accessConfig
+	if err := json.Unmarshal([]byte(req.AccessConfigJSON), &access); err != nil {
+		return nil, fmt.Errorf("invalid DNS access configuration: %w", err)
+	}
+	var settings dnsSettings
+	if err := json.Unmarshal([]byte(req.ExtendedConfigJSON), &settings); err != nil {
+		return nil, fmt.Errorf("invalid DNS challenge configuration: %w", err)
+	}
+	if labels, valid := dns.IsDomainName(settings.RecordName); !valid || labels < 2 || !dns.IsFqdn(settings.RecordName) {
+		return nil, fmt.Errorf("missing or invalid prepared DNS challenge name")
+	}
+	hash := sha256.Sum256([]byte(req.Dns.KeyAuth))
+	if settings.RecordValue != base64.RawURLEncoding.EncodeToString(hash[:]) {
+		return nil, fmt.Errorf("invalid prepared DNS challenge value")
+	}
+
 	s.mu.Lock()
 	defer s.mu.Unlock()
-
-	if s.challenger == nil {
-		var settings dnsSettings
-		if err := json.Unmarshal([]byte(req.ExtendedConfigJSON), &settings); err != nil {
-			return nil, fmt.Errorf("invalid DNS challenge configuration: %w", err)
-		}
-		if err := os.Setenv("LEGO_DISABLE_CNAME_SUPPORT", strconv.FormatBool(settings.DisableFollowCNAME)); err != nil {
-			return nil, err
-		}
-		dns01.SetDefaultClient(dns01.NewClient(&dns01.Options{RecursiveNameservers: settings.Nameservers}))
-		challenger, err := newChallenger(req, settings)
-		if err != nil {
-			return nil, err
-		}
-		s.challenger = challenger
+	if s.records[req.ExecutionID] != nil {
+		return nil, fmt.Errorf("DNS challenge execution already exists")
 	}
-
-	if err := s.challenger.Present(ctx, req.Dns.Domain, req.Dns.Token, req.Dns.KeyAuth); err != nil {
+	record, err := bunny.Present(ctx, access.ApiKey, settings.RecordName, settings.RecordValue, settings.TTL)
+	if err != nil {
 		return nil, err
 	}
+	if s.records == nil {
+		s.records = make(map[string]*bunny.Record)
+	}
+	s.records[req.ExecutionID] = record
 	return &plugin.Result{Dns: &plugin.DnsResult{}}, nil
 }
 
 func (s *server) PostProcess(ctx context.Context, req *plugin.Request, _ *slog.Logger) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-
-	if s.challenger == nil {
+	record := s.records[req.ExecutionID]
+	if record == nil {
 		return nil
 	}
-	return s.challenger.CleanUp(ctx, req.Dns.Domain, req.Dns.Token, req.Dns.KeyAuth)
-}
-
-func newChallenger(req *plugin.Request, settings dnsSettings) (core.ACMEChallenger, error) {
-	var access map[string]any
-	if err := json.Unmarshal([]byte(req.AccessConfigJSON), &access); err != nil {
-		return nil, fmt.Errorf("invalid DNS access configuration: %w", err)
+	if err := record.CleanUp(ctx); err != nil {
+		return err
 	}
-	var credentials accessConfig
-	if err := xmaps.Populate(access, &credentials); err != nil {
-		return nil, fmt.Errorf("failed to populate provider access config: %w", err)
-	}
-
-	provider, err := chlgimpl.NewChallenger(&chlgimpl.ChallengerConfig{
-		ApiKey: credentials.ApiKey,
-
-		DnsTTL: settings.TTL,
-	})
-	return provider, err
+	delete(s.records, req.ExecutionID)
+	return nil
 }
